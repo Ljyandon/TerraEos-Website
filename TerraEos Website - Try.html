@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TerraEos | Industrial Carbon Capture</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    /* ---------------------------------- CSS ----------------------------------- */
+    :root {
+      --green: #5BE38B;
+      --green-bright: #8DF6B3;
+      --amber: #FFB23E;
+      --amber-bright: #FF6B35;
+      --bg: #0B0E0C;
+      --panel-bg: rgba(18, 24, 21, 0.95);
+      --border: rgba(180, 220, 195, 0.18);
+      --text-main: #E9EFEA;
+      --text-muted: #93A09A;
+      --font-sans: 'Inter', sans-serif;
+      --font-mono: 'IBM Plex Mono', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      background-color: var(--bg);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Typography */
+    .te-h1 { font-size: clamp(2.5rem, 5vw, 4rem); line-height: 1.1; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 1.5rem; }
+    .te-h1-accent { color: var(--text-muted); }
+    .te-h2 { font-size: clamp(2rem, 4vw, 3rem); line-height: 1.2; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 1.5rem; }
+    .te-h2-wide { max-width: 800px; }
+    h3 { font-size: 1.25rem; font-weight: 600; margin-bottom: 0.75rem; color: #fff; }
+    h4 { font-size: 1rem; font-weight: 600; margin-bottom: 0.5rem; }
+    .te-lede { font-size: clamp(1.1rem, 2vw, 1.25rem); color: var(--text-muted); max-width: 600px; margin-bottom: 2rem; }
+    .te-body { font-size: 1.1rem; color: var(--text-muted); margin-bottom: 1.5rem; }
+    strong { color: var(--text-main); font-weight: 600; }
+    .te-green { color: var(--green); }
+    
+    /* Layout */
+    .te-wrap { max-width: 1200px; margin: 0 auto; padding: 0 1.5rem; }
+    .te-section { padding: 6rem 0; position: relative; }
+    .te-section-alt { background: rgba(255,255,255,0.02); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .te-panel { background: var(--panel-bg); border: 1px solid var(--border); border-radius: 12px; padding: 2rem; }
+
+    /* Reveal Animations */
+    .te-reveal { opacity: 0; transform: translateY(20px); transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+    .te-reveal.te-in { opacity: 1; transform: translateY(0); }
+
+    /* Buttons */
+    .te-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.75rem 1.25rem; border-radius: 8px; font-size: 0.95rem; font-weight: 500; cursor: pointer; transition: all 0.2s; text-decoration: none; border: none; font-family: inherit; }
+    .te-btn-lg { padding: 1rem 1.5rem; font-size: 1.05rem; }
+    .te-btn-green { background: var(--green); color: #000; }
+    .te-btn-green:hover { background: var(--green-bright); transform: translateY(-1px); }
+    .te-btn-amber { background: var(--amber); color: #000; }
+    .te-btn-amber:hover { background: var(--amber-bright); transform: translateY(-1px); }
+    .te-btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text-main); }
+    .te-btn-outline:hover { border-color: var(--green); color: var(--green); }
+    .te-btn-ghost { background: transparent; color: var(--text-muted); }
+    .te-btn-ghost:hover { color: var(--text-main); }
+    
+    /* Nav */
+    .te-nav { position: fixed; top: 0; width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.5rem; backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); z-index: 100; background: rgba(11, 14, 12, 0.8); }
+    .te-brand { display: flex; align-items: center; gap: 0.75rem; background: none; border: none; color: white; cursor: pointer; }
+    .te-wordmark { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; }
+    .te-navlinks { display: flex; gap: 2rem; }
+    .te-navlinks button { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 0.95rem; transition: color 0.2s; }
+    .te-navlinks button:hover { color: var(--text-main); }
+    .te-navcta { display: flex; gap: 1rem; }
+    .te-burger { display: none; background: none; border: none; color: white; cursor: pointer; }
+
+    /* Mobile Menu */
+    .te-mobilemenu { display: none; position: fixed; top: 65px; left: 0; width: 100%; background: var(--bg); border-bottom: 1px solid var(--border); padding: 1.5rem; z-index: 99; flex-direction: column; gap: 1rem; }
+    .te-mobilemenu.open { display: flex; }
+    .te-mobilemenu button { background: none; border: none; color: var(--text-main); font-size: 1.1rem; text-align: left; padding: 0.5rem 0; cursor: pointer; }
+    .te-mfull { width: 100%; text-align: center; }
+
+    /* Eyebrow */
+    .te-eyebrow { display: flex; align-items: center; gap: 1rem; font-family: var(--font-mono); font-size: 0.85rem; color: var(--text-muted); letter-spacing: 0.05em; margin-bottom: 2rem; }
+    .te-eyebrow-idx { color: var(--green); }
+    .te-eyebrow-tick { width: 24px; height: 1px; background: var(--border); }
+
+    /* Hero */
+    .te-hero { padding: 10rem 1.5rem 6rem; position: relative; display: flex; flex-direction: column; align-items: center; overflow: hidden; }
+    .te-hero-glow { position: absolute; top: -20%; left: 50%; transform: translateX(-50%); width: 800px; height: 800px; background: radial-gradient(circle, rgba(91,227,139,0.15) 0%, rgba(0,0,0,0) 70%); z-index: -1; }
+    .te-hero-inner { max-width: 1200px; width: 100%; display: grid; grid-template-columns: 1.2fr 1fr; gap: 4rem; align-items: center; }
+    .te-hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
+    
+    /* Instrument Panel */
+    .te-instrument { font-family: var(--font-mono); display: flex; flex-direction: column; gap: 1.5rem; }
+    .te-instr-head { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-muted); border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; }
+    .te-blink { color: var(--green); animation: blink 2s infinite; }
+    .te-instr-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    .te-readout { display: flex; flex-direction: column; gap: 0.25rem; }
+    .te-readout-k { font-size: 0.75rem; color: var(--text-muted); }
+    .te-readout-v { font-size: 1.5rem; color: var(--text-main); font-weight: 400; }
+    .te-readout-v em { font-style: normal; color: var(--text-muted); font-size: 0.9rem; margin-left: 0.25rem; }
+    .te-readout-big .te-readout-v { font-size: 2.5rem; color: var(--green); }
+    .te-readout-sub { font-size: 0.75rem; color: #5E6C66; }
+    .te-instr-foot { font-size: 0.75rem; color: var(--text-muted); border-top: 1px solid var(--border); padding-top: 0.5rem; }
+
+    /* Marquee */
+    .te-marquee { width: 100%; overflow: hidden; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 0.75rem 0; margin-top: 4rem; background: rgba(91,227,139,0.02); }
+    .te-marquee-track { display: flex; white-space: nowrap; font-family: var(--font-mono); font-size: 0.85rem; color: var(--green); animation: scroll 30s linear infinite; }
+    
+    /* Cliff Section */
+    .te-cliff-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }
+    .te-cliff-points { display: flex; flex-direction: column; gap: 1rem; margin-top: 2rem; font-family: var(--font-mono); font-size: 0.9rem; color: #FF6B35; }
+    .te-cliff-points span { display: flex; align-items: center; gap: 0.75rem; }
+    .te-costcard { background: rgba(255, 107, 53, 0.05); border-color: rgba(255, 107, 53, 0.2); }
+    .te-cost-label { display: block; font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted); margin-bottom: 1rem; }
+    .te-cost-num { font-size: 4rem; font-weight: 600; color: #FF6B35; display: flex; align-items: baseline; line-height: 1; }
+    .te-cost-cur, .te-cost-unit { font-size: 2rem; color: var(--text-muted); }
+    .te-cost-per { font-size: 1rem; color: var(--text-muted); margin-left: 0.5rem; font-family: var(--font-mono); font-weight: 400; }
+    .te-cost-bar { height: 4px; background: rgba(255, 107, 53, 0.2); border-radius: 2px; margin: 1.5rem 0; overflow: hidden; }
+    .te-cost-bar span { display: block; height: 100%; background: #FF6B35; }
+    .te-cost-foot { font-family: var(--font-mono); font-size: 0.85rem; color: var(--text-muted); }
+
+    /* Pillars */
+    .te-pillars { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 4rem; }
+    .te-pillar-icon { color: var(--green); margin-bottom: 1.5rem; }
+    .te-pillar-stat { display: inline-block; margin-top: 1.5rem; padding: 0.5rem 0.75rem; background: rgba(91,227,139,0.1); border: 1px solid rgba(91,227,139,0.2); border-radius: 4px; font-family: var(--font-mono); font-size: 0.8rem; color: var(--green); }
+
+    /* PFD Diagram (CSS Translation of SVG Animations) */
+    .te-process-title { font-family: var(--font-mono); font-size: 0.9rem; color: var(--text-muted); border-bottom: 1px solid var(--border); padding-bottom: 1rem; margin-bottom: 2rem; }
+    .pfd-wrap { position: relative; width: 100%; background: var(--panel-bg); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; overflow-x: auto; }
+    .pfd-svg { width: 100%; min-width: 800px; height: auto; display: block; }
+    .flow-line-flue, .flow-line-rich, .flow-line-lean, .flow-line-co2 { stroke-dasharray: 8 8; animation: flow 1.5s linear infinite; }
+    .flow-line-co2 { animation-duration: 1s; stroke-width: 3.5; }
+    .pfd-node { cursor: pointer; transition: all 0.2s; }
+    .pfd-node rect { transition: all 0.2s; }
+    .pfd-node:hover rect { fill: rgba(91,227,139,0.14); stroke-width: 2; }
+    .pfd-tooltip { position: absolute; bottom: 1.5rem; left: 1.5rem; max-width: 300px; background: var(--bg); border: 1px solid var(--border); border-left-width: 4px; padding: 1rem; border-radius: 8px; font-family: var(--font-sans); opacity: 0; visibility: hidden; transition: opacity 0.2s; z-index: 10; }
+    .pfd-tooltip.pfd-tooltip-show { opacity: 1; visibility: visible; }
+    .pfd-tooltip-title { display: block; font-weight: 600; margin-bottom: 0.5rem; font-size: 1.1rem; }
+    .pfd-tooltip-body { font-size: 0.9rem; color: var(--text-muted); }
+    .pfd-tooltip-hint { font-size: 0.85rem; color: var(--text-muted); font-style: italic; }
+
+    /* Sectors & Grid */
+    .te-cement-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 2rem; }
+    .te-sector-icon { width: 48px; height: 48px; background: rgba(91,227,139,0.1); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: var(--green); margin-bottom: 1.5rem; }
+    .te-sector-tag { display: block; font-family: var(--font-mono); font-size: 0.75rem; color: var(--green); margin-bottom: 0.5rem; letter-spacing: 0.05em; }
+    .te-drivers-head { display: flex; align-items: center; gap: 0.5rem; font-family: var(--font-mono); font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.5rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; }
+    .te-drivers-col { display: flex; flex-direction: column; gap: 1.5rem; }
+    .te-driver p { font-size: 0.95rem; color: var(--text-muted); }
+
+    /* Tables */
+    .te-table { padding: 0; overflow: hidden; }
+    .te-table-head { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1.2fr; padding: 1.5rem; border-bottom: 1px solid var(--border); font-family: var(--font-mono); font-size: 0.85rem; color: var(--text-muted); }
+    .te-table-head em { font-style: normal; opacity: 0.5; }
+    .te-table-us { color: var(--green); display: flex; align-items: center; gap: 0.5rem; }
+    .te-table-row { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1.2fr; padding: 1.5rem; border-bottom: 1px solid rgba(180, 220, 195, 0.05); align-items: center; }
+    .te-table-row:last-child { border-bottom: none; }
+    .te-table-label { font-weight: 600; color: var(--text-main); }
+    .te-table-us-cell { color: var(--green); font-weight: 500; }
+    .te-mob-only { display: none; }
+
+    /* Economics */
+    .te-econ-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; }
+    .te-econ-step { background: var(--panel-bg); border: 1px solid var(--border); padding: 1.5rem; border-radius: 8px; display: flex; flex-direction: column; gap: 1rem; }
+    .te-econ-step-top { display: flex; justify-content: space-between; align-items: flex-start; }
+    .te-econ-tag { font-family: var(--font-mono); font-size: 0.7rem; padding: 0.2rem 0.5rem; border-radius: 4px; background: rgba(255,255,255,0.05); color: var(--text-muted); }
+    .te-econ-step p { font-size: 0.95rem; color: var(--text-muted); }
+
+    /* Roadmap */
+    .te-timeline { display: flex; flex-direction: column; position: relative; margin-top: 3rem; }
+    .te-timeline::before { content: ''; position: absolute; left: 15px; top: 0; bottom: 0; width: 1px; background: var(--border); }
+    .te-tl-item { position: relative; padding-left: 3rem; padding-bottom: 3rem; }
+    .te-tl-node { position: absolute; left: 11px; top: 4px; width: 9px; height: 9px; border-radius: 50%; background: var(--border); }
+    .te-tl-now .te-tl-node { background: var(--green); box-shadow: 0 0 0 4px rgba(91,227,139,0.1); }
+    .te-tl-done .te-tl-node { background: var(--text-muted); }
+    .te-tl-date { display: inline-block; font-family: var(--font-mono); font-size: 0.8rem; color: var(--green); margin-bottom: 0.5rem; }
+    .te-tl-item h4 { font-size: 1.25rem; margin-bottom: 0.5rem; }
+    .te-tl-item p { color: var(--text-muted); }
+
+    /* CTA Section */
+    .te-cta-section { background: url('data:image/svg+xml;utf8,<svg width="20" height="20" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><circle cx="1" cy="1" r="1" fill="rgba(180,220,195,0.05)"/></svg>'); }
+    .te-cta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+    .te-cta { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; }
+    .te-cta-tag { font-family: var(--font-mono); font-size: 0.75rem; color: var(--green); letter-spacing: 0.05em; }
+    .te-cta-tag-amber { color: var(--amber); }
+    .te-cta h3 { font-size: 1.75rem; }
+    .te-cta p { color: var(--text-muted); margin-bottom: 1rem; }
+    .te-cta-list { list-style: none; display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 2rem; }
+    .te-cta-list li { display: flex; align-items: center; gap: 0.75rem; color: var(--text-main); font-size: 0.95rem; }
+    .te-cta-list li i { color: var(--green); width: 14px; height: 14px; }
+    .te-cta-industry .te-cta-list li i { color: var(--amber); }
+
+    /* Footer */
+    .te-footer { border-top: 1px solid var(--border); padding: 4rem 0 2rem; background: #000; }
+    .te-footer-inner { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 4rem; flex-wrap: wrap; gap: 2rem; }
+    .te-footer-brand { max-width: 300px; }
+    .te-footer-loc { display: flex; align-items: center; gap: 0.5rem; font-family: var(--font-mono); font-size: 0.85rem; color: var(--text-muted); margin: 1rem 0; }
+    .te-footer-tag { font-size: 0.9rem; color: var(--text-muted); }
+    .te-footer-links { display: flex; flex-direction: column; gap: 1rem; align-items: flex-end; }
+    .te-footer-links button, .te-footer-links a { background: none; border: none; color: var(--text-muted); cursor: pointer; text-decoration: none; transition: color 0.2s; }
+    .te-footer-links button:hover, .te-footer-links a:hover { color: var(--text-main); }
+    .te-footer-fine { display: flex; justify-content: space-between; align-items: flex-start; gap: 2rem; border-top: 1px solid var(--border); padding-top: 2rem; font-family: var(--font-mono); font-size: 0.75rem; color: #5E6C66; flex-wrap: wrap; }
+    .te-fwd { max-width: 600px; text-align: right; }
+
+    /* Animations */
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+    @keyframes scroll { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+    @keyframes flow { to { stroke-dashoffset: -16; } }
+
+    /* Media Queries */
+    @media (max-width: 900px) {
+      .te-hero-inner, .te-cliff-grid, .te-cement-grid, .te-pillars, .te-cta-grid { grid-template-columns: 1fr; }
+      .te-navlinks, .te-navcta { display: none; }
+      .te-burger { display: block; }
+      .te-desk-only { display: none; }
+      .te-mob-only { display: block; }
+      .te-mob-table { display: flex; flex-direction: column; gap: 1rem; }
+      .te-mob-row { background: rgba(255,255,255,0.02); padding: 1rem; border-radius: 8px; border: 1px solid var(--border); }
+      .te-mob-row-label { display: block; font-weight: 600; margin-bottom: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; }
+      .te-mob-row-cols { display: flex; flex-direction: column; gap: 0.75rem; font-size: 0.95rem; }
+      .te-mob-row-cols > div { display: flex; justify-content: space-between; }
+      .te-mob-co { font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-muted); }
+      .te-footer-inner { flex-direction: column; }
+      .te-footer-links { align-items: flex-start; }
+      .te-fwd { text-align: left; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="te-root">
+    
+    <header class="te-nav">
+      <button class="te-brand" onclick="go('top')">
+        <svg width="26" height="26" viewBox="0 0 40 44" fill="none">
+          <path d="M20 2 36 11.5v21L20 42 4 32.5v-21L20 2Z" stroke="var(--green)" stroke-width="1.6" fill="rgba(91,227,139,0.06)" />
+          <path d="M11 30c0-6 4-9 9-9 0 5-3 9-9 9Z" fill="var(--green)" opacity="0.9" />
+          <path d="M20 21c5 0 9-3 9-9-6 0-9 4-9 9Z" fill="var(--green-bright)" opacity="0.7" />
+          <path d="M11 31h18" stroke="var(--green)" stroke-width="1.4" stroke-linecap="round" />
+        </svg>
+        <span class="te-wordmark">TerraEos</span>
+      </button>
+      <nav class="te-navlinks">
+        <button onclick="go('cliff')">The cliff</button>
+        <button onclick="go('tech')">Technology</button>
+        <button onclick="go('economics')">Economics</button>
+        <button onclick="go('roadmap')">Roadmap</button>
+      </nav>
+      <div class="te-navcta">
+        <button class="te-btn te-btn-ghost" onclick="go('invest')">Investors</button>
+        <button class="te-btn te-btn-green" onclick="go('audit')">Request an audit</button>
+      </div>
+      <button class="te-burger" onclick="toggleMenu()" aria-label="Menu">
+        <i data-lucide="menu"></i>
+      </button>
+    </header>
+
+    <div class="te-mobilemenu" id="mobile-menu">
+      <button onclick="go('cliff')">The cliff</button>
+      <button onclick="go('tech')">Technology</button>
+      <button onclick="go('economics')">Economics</button>
+      <button onclick="go('roadmap')">Roadmap</button>
+      <button class="te-btn te-btn-green te-mfull" onclick="go('audit')">Request an audit</button>
+      <button class="te-btn te-btn-ghost te-mfull" onclick="go('invest')">Investors</button>
+    </div>
+
+    <section id="top" class="te-hero">
+      <div class="te-hero-glow" aria-hidden="true"></div>
+      <div class="te-hero-inner">
+        <div class="te-hero-copy">
+          <h1 class="te-h1 te-reveal">
+            Industrial carbon capture,<br />
+            <span class="te-h1-accent">built for real-world economics.</span>
+          </h1>
+          <p class="te-lede te-reveal" style="transition-delay: 80ms;">
+            TerraEos delivers low-energy carbon capture technology designed to seamlessly integrate into heavy industry without the prohibitive costs.
+          </p>
+          <div class="te-hero-actions te-reveal" style="transition-delay: 160ms;">
+            <button class="te-btn te-btn-green te-btn-lg" onclick="go('audit')">
+              Request a facility audit <i data-lucide="arrow-right" style="width:18px;"></i>
+            </button>
+        
+          </div>
+        </div>
+
+        <div class="te-panel te-instrument te-reveal" style="transition-delay: 240ms;">
+          <div class="te-instr-head">
+            <span>SYSTEM READOUT</span><span class="te-blink">● LIVE</span>
+          </div>
+          <div class="te-instr-grid">
+            <div class="te-readout te-readout-big">
+              <span class="te-readout-k">ENERGY PENALTY</span>
+              <span class="te-readout-v">0 kW<em>/tCO2</em></span>
+              <span class="te-readout-sub">100% waste heat integrated</span>
+            </div>
+            <div class="te-readout te-readout-big">
+              <span class="te-readout-k">CARBON MARKET</span>
+              <span class="te-readout-v">$170<em>/t</em></span>
+              <span class="te-readout-sub">federal mandate by 2030</span>
+            </div>
+            <div class="te-readout">
+              <span class="te-readout-k">CONSTRUCTION</span>
+              <span class="te-readout-v">Standard<em>Steel</em></span>
+              <span class="te-readout-sub">Zero specialty alloys required</span>
+            </div>
+            <div class="te-readout">
+              <span class="te-readout-k">PLANT INTEGRATION</span>
+              <span class="te-readout-v">Zero<em>Interference</em></span>
+              <span class="te-readout-sub">Runs independently of core plant</span>
+            </div>
+          </div>
+          <div class="te-instr-foot">
+            ● Lab-validated ● Driven by commercial necessity
+          </div>
+        </div>
+      </div>
+
+      <div class="te-marquee" aria-hidden="true">
+        <div class="te-marquee-track">
+          <span>LOW-CORROSION CHEMISTRY · WASTE-HEAT REGENERATION · STANDARD-STEEL READY · HARD-TO-ABATE INDUSTRY · ZERO PROCESS DISRUPTION ·&nbsp;</span>
+          <span>LOW-CORROSION CHEMISTRY · WASTE-HEAT REGENERATION · STANDARD-STEEL READY · HARD-TO-ABATE INDUSTRY · ZERO PROCESS DISRUPTION ·&nbsp;</span>
+          <span>LOW-CORROSION CHEMISTRY · WASTE-HEAT REGENERATION · STANDARD-STEEL READY · HARD-TO-ABATE INDUSTRY · ZERO PROCESS DISRUPTION ·&nbsp;</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="cliff" class="te-section">
+      <div class="te-wrap">
+        <div class="te-eyebrow">
+          <span class="te-eyebrow-idx">01</span><span class="te-eyebrow-tick"></span><span>THE CARBON TAX CLIFF</span>
+        </div>
+        <div class="te-cliff-grid">
+          <div>
+            <h2 class="te-h2 te-reveal">Doing nothing is now the most expensive option.</h2>
+            <p class="te-body te-reveal" style="transition-delay: 80ms;">
+              Canada's carbon price climbs to <strong>$<span id="price-counter">0</span>/tonne by 2030</strong>.
+              For a single cement plant venting 2 million tonnes of CO₂ a year, that is a recurring
+              annual bill in the hundreds of millions. Most existing capture solutions are either
+              too small to handle that exhaust volume — or so energy-hungry they cost more to run
+              than the tax they avoid.
+            </p>
+            <div class="te-cliff-points te-reveal" style="transition-delay: 160ms;">
+              <span><i data-lucide="x" style="width:14px;"></i> Modular units choke on industrial-scale flow</span>
+              <span><i data-lucide="x" style="width:14px;"></i> Legacy amines need high-grade steam &amp; stainless steel</span>
+              <span><i data-lucide="x" style="width:14px;"></i> Corrosion eats the plant from the inside</span>
+            </div>
+          </div>
+          <div class="te-panel te-costcard te-reveal" id="cost-trigger" style="transition-delay: 120ms;">
+            <span class="te-cost-label">ANNUAL TAX EXPOSURE · 2 Mt/yr FACILITY · 2030</span>
+            <div class="te-cost-num">
+              <span class="te-cost-cur">$</span><span id="cost-counter">0</span><span class="te-cost-unit">M</span>
+              <span class="te-cost-per">/ year</span>
+            </div>
+            <div class="te-cost-bar"><span id="cost-bar-fill" style="width: 0%; transition: width 1.7s ease-out;"></span></div>
+            <span class="te-cost-foot">2,000,000 t × $<span id="price-footer">170</span>/t — every year, indefinitely.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tech" class="te-section">
+      <div class="te-wrap">
+        <div class="te-eyebrow">
+          <span class="te-eyebrow-idx">02</span><span class="te-eyebrow-tick"></span><span>THE TERRAEOS SOLUTION</span>
+        </div>
+        <h2 class="te-h2 te-h2-wide te-reveal">
+          Heavy industry runs on two priorities: <span class="te-green">longevity</span> and <span class="te-green">efficiency</span>.
+        </h2>
+
+        <div class="te-pillars">
+          <div class="te-panel te-pillar te-reveal">
+            <i data-lucide="shield-check" class="te-pillar-icon" style="width:26px; height:26px;"></i>
+            <h3>Low-corrosion chemistry</h3>
+            <p class="te-body">
+              Most carbon capture systems use harsh chemicals that rust and damage equipment, requiring 
+              expensive specialty piping. TerraEos uses a low-corrosion solvent. Testing shows we can build our 
+              units out of standard carbon steel, drastically lowering the upfront cost for industrial facilities.
+            </p>
+            <span class="te-pillar-stat">Projected up to ~40% lower construction cost*</span>
+          </div>
+          <div class="te-panel te-pillar te-reveal" style="transition-delay: 120ms;">
+            <i data-lucide="thermometer" class="te-pillar-icon" style="width:26px; height:26px;"></i>
+            <h3>Powered by Waste Heat</h3>
+            <p class="te-body">
+              Most carbon capture systems burn expensive, high-temperature steam to recycle their solvent. 
+              TerraEos is designed to run on the low-grade waste heat that industrial plants already 
+              vent into the air. This lab-validated approach means our system runs on effectively free energy that the facility was throwing away.
+            </p>
+            <span class="te-pillar-stat">Regenerates on heat that's already on-site</span>
+          </div>
+        </div>
+
+        <h3 class="te-process-title te-reveal">Process flow: how the capture loop runs</h3>
+        <div class="te-reveal" style="transition-delay: 80ms;">
+          
+          <div class="pfd-wrap">
+            <svg viewBox="0 0 1080 420" class="pfd-svg" aria-label="Process flow diagram">
+              <pattern id="grid" width="64" height="64" patternUnits="userSpaceOnUse">
+                <path d="M 64 0 L 0 0 0 64" fill="none" stroke="rgba(180,220,195,0.05)" stroke-width="1"/>
+              </pattern>
+              <rect width="1080" height="420" fill="url(#grid)" />
+
+              <line x1="140" y1="190" x2="220" y2="190" stroke="#FF6B35" stroke-width="2.5" stroke-opacity="0.5" class="flow-line-flue" />
+              <line x1="330" y1="190" x2="410" y2="170" stroke="#FF6B35" stroke-width="2.5" stroke-opacity="0.5" class="flow-line-flue" />
+              <line x1="520" y1="200" x2="580" y2="190" stroke="#FFB23E" stroke-width="2.5" stroke-opacity="0.5" class="flow-line-rich" />
+              <line x1="690" y1="190" x2="760" y2="150" stroke="#FFB23E" stroke-width="2.5" stroke-opacity="0.5" class="flow-line-rich" />
+              <line x1="815" y1="220" x2="690" y2="220" stroke="#5BE38B" stroke-width="2.5" stroke-opacity="0.5" class="flow-line-lean" />
+              <line x1="635" y1="220" x2="635" y2="310" stroke="#5BE38B" stroke-width="2.5" stroke-opacity="0.5" class="flow-line-lean" />
+              <line x1="580" y1="335" x2="465" y2="335" stroke="#5BE38B" stroke-width="2.5" stroke-opacity="0.5" class="flow-line-lean" />
+              <line x1="465" y1="335" x2="465" y2="220" stroke="#5BE38B" stroke-width="2.5" stroke-opacity="0.5" class="flow-line-lean" />
+              <line x1="870" y1="110" x2="940" y2="110" stroke="#8DF6B3" stroke-width="3.5" stroke-opacity="0.5" class="flow-line-co2" />
+              <line x1="410" y1="140" x2="340" y2="100" stroke="#93A09A" stroke-width="2.5" stroke-opacity="0.5" />
+              
+              <text x="320" y="92" fill="#93A09A" font-size="10" font-family="IBM Plex Mono" text-anchor="middle">Clean exhaust</text>
+              <text x="320" y="104" fill="#5E6C66" font-size="9" font-family="IBM Plex Mono" text-anchor="middle">to atmosphere</text>
+
+              <g class="pfd-node" data-id="kiln">
+                <rect x="30" y="160" width="110" height="60" rx="8" fill="rgba(18,24,21,0.95)" stroke="rgba(180,220,195,0.18)" stroke-width="1" />
+                <text x="85" y="194" text-anchor="middle" fill="#93A09A" font-size="12" font-weight="600" font-family="IBM Plex Mono">Cement Kiln</text>
+                <text x="85" y="210" text-anchor="middle" fill="#5E6C66" font-size="9" font-family="IBM Plex Mono">~900 °C flue gas</text>
+              </g>
+
+              <g class="pfd-node" data-id="cooler">
+                <rect x="220" y="160" width="110" height="60" rx="8" fill="rgba(18,24,21,0.95)" stroke="rgba(180,220,195,0.18)" stroke-width="1" />
+                <text x="275" y="194" text-anchor="middle" fill="#93A09A" font-size="12" font-weight="600" font-family="IBM Plex Mono">Gas Cooler</text>
+                <text x="275" y="210" text-anchor="middle" fill="#5E6C66" font-size="9" font-family="IBM Plex Mono">Cools to ~50 °C</text>
+              </g>
+
+              <g class="pfd-node" data-id="absorber">
+                <rect x="410" y="120" width="110" height="100" rx="8" fill="rgba(18,24,21,0.95)" stroke="rgba(180,220,195,0.18)" stroke-width="1" />
+                <text x="465" y="160" text-anchor="middle" fill="#93A09A" font-size="12" font-weight="600" font-family="IBM Plex Mono">Absorber</text>
+                <text x="465" y="176" text-anchor="middle" fill="#93A09A" font-size="12" font-weight="600" font-family="IBM Plex Mono">Column</text>
+                <text x="465" y="202" text-anchor="middle" fill="#5E6C66" font-size="9" font-family="IBM Plex Mono">CO₂ bonds with</text>
+                <text x="465" y="213" text-anchor="middle" fill="#5E6C66" font-size="9" font-family="IBM Plex Mono">solvent</text>
+              </g>
+
+              <g class="pfd-node" data-id="hex">
+                <rect x="580" y="160" width="110" height="60" rx="8" fill="rgba(18,24,21,0.95)" stroke="rgba(180,220,195,0.18)" stroke-width="1" />
+                <text x="635" y="186" text-anchor="middle" fill="#93A09A" font-size="12" font-weight="600" font-family="IBM Plex Mono">Heat Exchanger</text>
+                <text x="635" y="202" text-anchor="middle" fill="#5E6C66" font-size="9" font-family="IBM Plex Mono">Heat integration</text>
+              </g>
+
+              <g class="pfd-node" data-id="regen">
+                <rect x="760" y="80" width="110" height="140" rx="8" fill="rgba(18,24,21,0.95)" stroke="rgba(180,220,195,0.18)" stroke-width="1" />
+                <text x="815" y="140" text-anchor="middle" fill="#93A09A" font-size="12" font-weight="600" font-family="IBM Plex Mono">Regenerator</text>
+                <text x="815" y="156" text-anchor="middle" fill="#93A09A" font-size="12" font-weight="600" font-family="IBM Plex Mono">Column</text>
+                <text x="815" y="195" text-anchor="middle" fill="#5E6C66" font-size="9" font-family="IBM Plex Mono">70–90 °C heat</text>
+                <text x="815" y="206" text-anchor="middle" fill="#5E6C66" font-size="9" font-family="IBM Plex Mono">drives CO₂ release</text>
+              </g>
+
+              <g class="pfd-node" data-id="co2">
+                <rect x="940" y="80" width="110" height="60" rx="8" fill="rgba(18,24,21,0.95)" stroke="rgba(180,220,195,0.18)" stroke-width="1" />
+                <text x="995" y="106" text-anchor="middle" fill="#93A09A" font-size="12" font-weight="600" font-family="IBM Plex Mono">CO₂ Compression</text>
+                <text x="995" y="122" text-anchor="middle" fill="#5E6C66" font-size="9" font-family="IBM Plex Mono">Purified CO₂</text>
+              </g>
+
+              <g class="pfd-node" data-id="pump">
+                <rect x="580" y="310" width="110" height="50" rx="8" fill="rgba(18,24,21,0.95)" stroke="rgba(180,220,195,0.18)" stroke-width="1" />
+                <text x="635" y="330" text-anchor="middle" fill="#93A09A" font-size="12" font-weight="600" font-family="IBM Plex Mono">Solvent Pump</text>
+                <text x="635" y="346" text-anchor="middle" fill="#5E6C66" font-size="9" font-family="IBM Plex Mono">Returns solvent</text>
+              </g>
+
+              <g transform="translate(30, 398)">
+                <line x1="0" y1="6" x2="18" y2="6" stroke="#FF6B35" stroke-width="2.5" />
+                <circle cx="9" cy="6" r="3" fill="#FF6B35" opacity="0.8" />
+                <text x="24" y="10" fill="#5E6C66" font-size="9" font-family="IBM Plex Mono">Flue Gas (CO₂-rich)</text>
+              </g>
+              <g transform="translate(230, 398)">
+                <line x1="0" y1="6" x2="18" y2="6" stroke="#FFB23E" stroke-width="2.5" />
+                <circle cx="9" cy="6" r="3" fill="#FFB23E" opacity="0.8" />
+                <text x="24" y="10" fill="#5E6C66" font-size="9" font-family="IBM Plex Mono">Rich Solvent</text>
+              </g>
+              <g transform="translate(430, 398)">
+                <line x1="0" y1="6" x2="18" y2="6" stroke="#5BE38B" stroke-width="2.5" />
+                <circle cx="9" cy="6" r="3" fill="#5BE38B" opacity="0.8" />
+                <text x="24" y="10" fill="#5E6C66" font-size="9" font-family="IBM Plex Mono">Lean Solvent (recycled)</text>
+              </g>
+              <g transform="translate(630, 398)">
+                <line x1="0" y1="6" x2="18" y2="6" stroke="#8DF6B3" stroke-width="2.5" />
+                <circle cx="9" cy="6" r="3" fill="#8DF6B3" opacity="0.8" />
+                <text x="24" y="10" fill="#5E6C66" font-size="9" font-family="IBM Plex Mono">Captured CO₂</text>
+              </g>
+            </svg>
+
+            <div id="pfd-tooltip" class="pfd-tooltip">
+              <span id="pfd-tt-title" class="pfd-tooltip-title"></span>
+              <p id="pfd-tt-body" class="pfd-tooltip-body"></p>
+              <span id="pfd-tt-hint" class="pfd-tooltip-hint">Hover over any equipment block to learn more</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="sectors" class="te-section te-section-alt">
+      <div class="te-wrap">
+        <div class="te-eyebrow">
+          <span class="te-eyebrow-idx">03</span><span class="te-eyebrow-tick"></span><span>WHERE WE WORK</span>
+        </div>
+        <h2 class="te-h2 te-reveal">Cement — the hardest emitter to abate, and the best fit for our chemistry.</h2>
+        <div class="te-cement-grid">
+          <div class="te-panel te-cement-card te-reveal">
+            <div class="te-sector-icon"><i data-lucide="factory"></i></div>
+            <span class="te-sector-tag">CEMENT PRODUCTION</span>
+            <h3>Built for the kiln exhaust stream</h3>
+            <p class="te-body">
+              Cement kilns produce among the highest CO₂ concentrations of any industrial exhaust —
+              the exact conditions where our low-corrosion solvent chemistry performs best.
+              Process emissions are inherent to the chemistry of making clinker; there is no
+              fuel-switch solution. Carbon capture is the only credible path, and the $170/t
+              mandate makes delay expensive.
+            </p>
+          </div>
+          <div class="te-drivers te-reveal" style="transition-delay: 80ms;">
+            <span class="te-drivers-head"><i data-lucide="trending-up" style="width:15px"></i> WHY NOW</span>
+            <div class="te-drivers-col">
+              <div class="te-driver">
+                <h4>Net-Zero is law</h4>
+                <p>Canada's Net-Zero by 2050 commitment removes the option to do nothing. Heavy industry must abate.</p>
+              </div>
+              <div class="te-driver">
+                <h4>Capital is conditional</h4>
+                <p>Lenders and investors screen on ESG before funding. No credible decarbonization path means restricted access to capital.</p>
+              </div>
+              <div class="te-driver">
+                <h4>The retrofit window</h4>
+                <p>Cement plants are mid-upgrade. The cheapest time to integrate capture is while the plant is already being modified.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="te-section">
+      <div class="te-wrap">
+        <div class="te-eyebrow">
+          <span class="te-eyebrow-idx">04</span><span class="te-eyebrow-tick"></span><span>THE TERRAEOS EDGE</span>
+        </div>
+        <h2 class="te-h2 te-reveal">Big-firm engineering. Modern, gentle chemistry. One company.</h2>
+        
+        <div class="te-panel te-table te-reveal">
+          <div class="te-desk-only">
+            <div class="te-table-head">
+              <span></span>
+              <span>EPC Giants</span>
+              <span>Modular Startups </span>
+              <span class="te-table-us">
+                <svg width="16" height="16" viewBox="0 0 40 44" fill="none">
+                  <path d="M20 2 36 11.5v21L20 42 4 32.5v-21L20 2Z" fill="var(--green)" />
+                </svg>
+                TerraEos
+              </span>
+            </div>
+            <div class="te-table-row">
+              <span class="te-table-label">Scale</span>
+              <span>Industrial-scale</span>
+              <span>Small / modular</span>
+              <span class="te-table-us-cell">Industrial-scale</span>
+            </div>
+            <div class="te-table-row">
+              <span class="te-table-label">Chemistry</span>
+              <span>Legacy, corrosive</span>
+              <span>Modern but small-duty</span>
+              <span class="te-table-us-cell">Modern, low-corrosion</span>
+            </div>
+            <div class="te-table-row">
+              <span class="te-table-label">Energy</span>
+              <span>High-grade steam</span>
+              <span>Varies</span>
+              <span class="te-table-us-cell">Waste heat</span>
+            </div>
+            <div class="te-table-row">
+              <span class="te-table-label">Capex impact</span>
+              <span>Heavy (stainless)</span>
+              <span>Low per unit, doesn't scale</span>
+              <span class="te-table-us-cell">Standard-steel ready</span>
+            </div>
+            <div class="te-table-row">
+              <span class="te-table-label">Best for</span>
+              <span>Greenfield mega-builds</span>
+              <span>Small factories</span>
+              <span class="te-table-us-cell">Hard-to-abate heavy industry</span>
+            </div>
+          </div>
+          <div class="te-mob-only te-mob-table">
+            <div class="te-mob-row">
+              <span class="te-mob-row-label">Scale</span>
+              <div class="te-mob-row-cols">
+                <div><span class="te-mob-co">EPC Giants</span><span>Industrial-scale</span></div>
+                <div><span class="te-mob-co">Modular</span><span>Small / modular</span></div>
+                <div class="te-mob-us"><span class="te-mob-co te-green">TerraEos</span><span class="te-green">Industrial-scale</span></div>
+              </div>
+            </div>
+            <div class="te-mob-row">
+              <span class="te-mob-row-label">Chemistry</span>
+              <div class="te-mob-row-cols">
+                <div><span class="te-mob-co">EPC Giants</span><span>Legacy, corrosive</span></div>
+                <div><span class="te-mob-co">Modular</span><span>Modern but small-duty</span></div>
+                <div class="te-mob-us"><span class="te-mob-co te-green">TerraEos</span><span class="te-green">Modern, low-corrosion</span></div>
+              </div>
+            </div>
+            <div class="te-mob-row">
+              <span class="te-mob-row-label">Energy</span>
+              <div class="te-mob-row-cols">
+                <div><span class="te-mob-co">EPC Giants</span><span>High-grade steam</span></div>
+                <div><span class="te-mob-co">Modular</span><span>Varies</span></div>
+                <div class="te-mob-us"><span class="te-mob-co te-green">TerraEos</span><span class="te-green">Waste heat (70–90 °C)</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="economics" class="te-section te-section-alt">
+      <div class="te-wrap">
+        <div class="te-eyebrow">
+          <span class="te-eyebrow-idx">05</span><span class="te-eyebrow-tick"></span><span>THE MODEL</span>
+        </div>
+        <h2 class="te-h2 te-reveal">Operations-focused. We win by lowering the cost of decarbonization.</h2>
+        <div class="te-econ-steps">
+          <div class="te-econ-step te-reveal">
+            <i data-lucide="file-text" style="width:20px; color:var(--green);"></i>
+            <div class="te-econ-step-top">
+              <h4>The Audit</h4><span class="te-econ-tag">Free</span>
+            </div>
+            <p>We read a plant's exhaust data and show, in dollars, exactly what it's losing to carbon tax today.</p>
+          </div>
+          <div class="te-econ-step te-reveal" style="transition-delay: 90ms;">
+            <i data-lucide="layers" style="width:20px; color:var(--green);"></i>
+            <div class="te-econ-step-top">
+              <h4>The Blueprint</h4><span class="te-econ-tag">One-time</span>
+            </div>
+            <p>A custom FEED engineering design for their specific site. This is the hook that turns a lead into a partner.</p>
+          </div>
+          <div class="te-econ-step te-reveal" style="transition-delay: 180ms;">
+            <i data-lucide="hammer" style="width:20px; color:var(--green);"></i>
+            <div class="te-econ-step-top">
+              <h4>The Build</h4><span class="te-econ-tag">Partner-fabricated</span>
+            </div>
+            <p>We partner with a major EPC firm to fabricate the plant, then commission and tune it.</p>
+          </div>
+          <div class="te-econ-step te-reveal" style="transition-delay: 270ms;">
+            <i data-lucide="repeat" style="width:20px; color:var(--green);"></i>
+            <div class="te-econ-step-top">
+              <h4>Solvent + Service</h4><span class="te-econ-tag">Recurring</span>
+            </div>
+            <p>High-margin recurring revenue: bulk solvent supply, make-up volumes, and performance contracts.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="roadmap" class="te-section">
+      <div class="te-wrap">
+        <div class="te-eyebrow">
+          <span class="te-eyebrow-idx">06</span><span class="te-eyebrow-tick"></span><span>EXECUTION PLAN</span>
+        </div>
+        <h2 class="te-h2 te-reveal">From lab chemistry to industrial pre-FEED — in motion now.</h2>
+        <div class="te-timeline">
+          <div class="te-tl-item te-tl-done te-reveal">
+            <span class="te-tl-node"></span>
+            <span class="te-tl-date">2025–2026 · NOW</span>
+            <h4>Lab validation</h4>
+            <p>CO₂ capture confirmed at low-grade waste heat (70–90 °C). Basic corrosion testing complete. Solvent chemistry characterised and documented.</p>
+          </div>
+          <div class="te-tl-item te-tl-now te-reveal" style="transition-delay: 100ms;">
+            <span class="te-tl-node"></span>
+            <span class="te-tl-date">2026 · CURRENT</span>
+            <h4>Pre-FEED studies</h4>
+            <p>Engaging cement plant partners to run pre-FEED (pre-front-end engineering &amp; design) studies. Defining process parameters, equipment sizing, and integration points for a first industrial site.</p>
+          </div>
+          <div class="te-tl-item te-reveal" style="transition-delay: 200ms;">
+            <span class="te-tl-node"></span>
+            <span class="te-tl-date">2027 · NEXT</span>
+            <h4>FEED &amp; partner selection</h4>
+            <p>Full FEED master design delivered for a target cement facility. EPC fabrication partner selected. Third-party corrosion certification underway.</p>
+          </div>
+          <div class="te-tl-item te-reveal" style="transition-delay: 300ms;">
+            <span class="te-tl-node"></span>
+            <span class="te-tl-date">2028+ · FUTURE</span>
+            <h4>Pilot &amp; commercial license</h4>
+            <p>Pilot skid commissioned on a live cement exhaust stream. Continuous operation validates solvent stability. First commercial license and bulk solvent supply contract signed.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="te-section te-cta-section">
+      <div class="te-wrap te-cta-grid">
+        <div id="invest" class="te-panel te-cta te-cta-invest te-reveal">
+          <span class="te-cta-tag">FOR INVESTORS</span>
+          <h3>A recurring-revenue play on a regulatory tailwind.</h3>
+          <p class="te-body">
+            CCUS 2.0 for hard-to-abate industry, backed by the Mel Woodward Cup and the Paul Antle
+            Award. We're conducting pre-FEED studies with cement plant partners and opening a
+            seed round to scale toward commercial trials.
+          </p>
+          <ul class="te-cta-list">
+            <li><i data-lucide="circle-dot"></i> $170/t carbon mandate forcing the buy decision</li>
+            <li><i data-lucide="circle-dot"></i> High-margin recurring solvent + service revenue</li>
+            <li><i data-lucide="circle-dot"></i> Lab-validated chemistry, pre-FEED in progress</li>
+          </ul>
+          <a class="te-btn te-btn-green te-btn-lg" href="mailto:liam@terraeos.ca?subject=TerraEos%20—%20Investor%20enquiry">
+            Request the deck <i data-lucide="arrow-right" style="width:17px;"></i>
+          </a>
+        </div>
+
+        <div id="audit" class="te-panel te-cta te-cta-industry te-reveal" style="transition-delay: 100ms;">
+          <span class="te-cta-tag te-cta-tag-amber">FOR INDUSTRY</span>
+          <h3>See exactly what your exhaust is costing you.</h3>
+          <p class="te-body">
+            Send us your facility's emissions profile. We'll model your 2030 carbon-tax
+            exposure and show what a waste-heat, low-corrosion capture system would change — before
+            you commit to a single drawing.
+          </p>
+          <ul class="te-cta-list">
+            <li><i data-lucide="circle-dot"></i> No-cost exhaust &amp; cost-exposure audit</li>
+            <li><i data-lucide="circle-dot"></i> Site-specific pre-FEED assessment</li>
+            <li><i data-lucide="circle-dot"></i> Carbon-steel construction where feasible</li>
+          </ul>
+          <a class="te-btn te-btn-amber te-btn-lg" href="mailto:liam@terraeos.ca?subject=TerraEos%20—%20Facility%20audit%20request">
+            Request a facility audit <i data-lucide="arrow-right" style="width:17px;"></i>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <footer class="te-footer">
+      <div class="te-wrap te-footer-inner">
+        <div class="te-footer-brand">
+          <button class="te-brand" onclick="go('top')">
+            <svg width="26" height="26" viewBox="0 0 40 44" fill="none">
+              <path d="M20 2 36 11.5v21L20 42 4 32.5v-21L20 2Z" stroke="var(--green)" stroke-width="1.6" fill="rgba(91,227,139,0.06)" />
+              <path d="M11 30c0-6 4-9 9-9 0 5-3 9-9 9Z" fill="var(--green)" opacity="0.9" />
+              <path d="M20 21c5 0 9-3 9-9-6 0-9 4-9 9Z" fill="var(--green-bright)" opacity="0.7" />
+              <path d="M11 31h18" stroke="var(--green)" stroke-width="1.4" stroke-linecap="round" />
+            </svg>
+            <span class="te-wordmark">TerraEos</span>
+          </button>
+          <p class="te-footer-loc"><i data-lucide="map-pin" style="width:13px;"></i> St. John's, Newfoundland & Labrador</p>
+          <p class="te-footer-tag">The design and the solvent for industrial-scale carbon capture.</p>
+        </div>
+        <div class="te-footer-links">
+          <button onclick="go('cliff')">The cliff</button>
+          <button onclick="go('tech')">Technology</button>
+          <button onclick="go('economics')">Economics</button>
+          <button onclick="go('roadmap')">Roadmap</button>
+          <a href="mailto:liam@terraeos.ca">liam@terraeos.ca</a>
+        </div>
+      </div>
+      <div class="te-wrap te-footer-fine">
+        <span>© <span id="year"></span> TerraEos · Liam Yandon, Founder</span>
+        <span class="te-fwd">
+          *Carbon-steel and ~40% capex figures are engineering projections; third-party corrosion
+          certification targeted 2027. Financials are forward-looking targets, not guarantees.
+        </span>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    // 1. Initialize Icons
+    lucide.createIcons();
+    
+    // 2. Set Current Year
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // 3. Navigation & Smooth Scroll
+    function go(id) {
+      document.getElementById('mobile-menu').classList.remove('open');
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function toggleMenu() {
+      const menu = document.getElementById('mobile-menu');
+      menu.classList.toggle('open');
+      const icon = menu.classList.contains('open') ? 'x' : 'menu';
+      document.querySelector('.te-burger').innerHTML = `<i data-lucide="${icon}"></i>`;
+      lucide.createIcons();
+    }
+
+    // 4. Reveal Animations (Intersection Observer)
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('te-in');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.16 });
+
+    document.querySelectorAll('.te-reveal').forEach(el => observer.observe(el));
+
+    // 5. CountUp Animation triggered by Cliff section
+    const costTrigger = document.getElementById('cost-trigger');
+    let hasCounted = false;
+
+    const countObserver = new IntersectionObserver((entries) => {
+      if (entries[0].isIntersecting && !hasCounted) {
+        hasCounted = true;
+        animateValue("cost-counter", 0, 340, 1700);
+        animateValue("price-counter", 0, 170, 1700);
+        document.getElementById('cost-bar-fill').style.width = '100%';
+        countObserver.disconnect();
+      }
+    }, { threshold: 0.5 });
+    
+    if (costTrigger) countObserver.observe(costTrigger);
+
+    function animateValue(id, start, end, duration) {
+      const obj = document.getElementById(id);
+      if (!obj) return;
+      let startTimestamp = null;
+      const step = (timestamp) => {
+        if (!startTimestamp) startTimestamp = timestamp;
+        const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+        // easeOutCubic
+        const ease = 1 - Math.pow(1 - progress, 3);
+        obj.innerHTML = Math.floor(ease * (end - start) + start);
+        if (progress < 1) {
+          window.requestAnimationFrame(step);
+        }
+      };
+      window.requestAnimationFrame(step);
+    }
+
+    // 6. PFD Diagram Tooltip Interactivity
+    const nodeData = {
+      kiln: { 
+        title: "Cement Kiln", 
+        detail: "The cement kiln is the source of CO₂-rich flue gas. Clinker production is inherently carbon-intensive — CO₂ comes from both fuel combustion and limestone calcination. This makes cement one of the hardest industries to decarbonise without capture.",
+        color: "#FF6B35" 
+      },
+      cooler: { 
+        title: "Gas Cooler", 
+        detail: "Hot flue gas must be cooled and conditioned before entering the absorber. Lowering the temperature increases CO₂ solubility in the solvent, maximising capture efficiency. Existing plant cooling water can often be used.",
+        color: "#5BE38B" 
+      },
+      absorber: { 
+        title: "Absorber Column", 
+        detail: "In the absorber, cooled flue gas flows upward through a packed column while the lean solvent flows downward. CO₂ is selectively absorbed into the liquid phase. The cleaned gas exits to atmosphere while the CO₂-rich solvent exits at the bottom.",
+        color: "#5BE38B" 
+      },
+      hex: { 
+        title: "Heat Exchanger", 
+        detail: "The rich (CO₂-loaded) solvent is pre-heated by the hot lean solvent returning from the regenerator. This heat integration step dramatically reduces the energy penalty of the overall cycle — a key efficiency lever.",
+        color: "#5BE38B" 
+      },
+      regen: { 
+        title: "Regenerator Column", 
+        detail: "TerraEos's core innovation: the regenerator uses low-grade waste heat (70–90 °C) already available at cement plants — heat that is normally vented. This eliminates the need for a new high-pressure steam boiler, slashing both capex and opex versus legacy systems.",
+        color: "#8DF6B3" 
+      },
+      co2: { 
+        title: "CO₂ Compression", 
+        detail: "Liberated CO₂ is compressed and dried to pipeline or storage specification. Depending on the site, this can feed enhanced concrete curing, mineralisation, or long-term geological storage — turning a liability into a product.",
+        color: "#5BE38B" 
+      },
+      pump: { 
+        title: "Solvent Pump", 
+        detail: "The regenerated lean solvent is pumped back to the top of the absorber column to complete the loop. Low corrosion chemistry means the pump and pipework can be carbon steel rather than expensive stainless steel — a direct capex saving.",
+        color: "#5BE38B" 
+      }
+    };
+
+    const tooltip = document.getElementById('pfd-tooltip');
+    const ttTitle = document.getElementById('pfd-tt-title');
+    const ttBody = document.getElementById('pfd-tt-body');
+    const ttHint = document.getElementById('pfd-tt-hint');
+
+    document.querySelectorAll('.pfd-node').forEach(node => {
+      node.addEventListener('mouseenter', (e) => {
+        const id = e.currentTarget.getAttribute('data-id');
+        const data = nodeData[id];
+        
+        // Update SVG text colors to match hover state
+        e.currentTarget.querySelectorAll('text').forEach(t => t.style.fill = '#E9EFEA');
+        
+        // Update Tooltip
+        ttHint.style.display = 'none';
+        ttTitle.textContent = data.title;
+        ttTitle.style.color = data.color;
+        ttBody.textContent = data.detail;
+        ttBody.style.display = 'block';
+        
+        tooltip.style.borderColor = data.color;
+        tooltip.classList.add('pfd-tooltip-show');
+      });
+
+      node.addEventListener('mouseleave', (e) => {
+        // Reset SVG text colors
+        const texts = e.currentTarget.querySelectorAll('text');
+        texts[0].style.fill = '#93A09A';
+        if(texts.length > 2) texts[1].style.fill = '#93A09A';
+        for(let i = texts.length > 2 ? 2 : 1; i < texts.length; i++) {
+          texts[i].style.fill = '#5E6C66';
+        }
+
+        // Hide Tooltip
+        tooltip.classList.remove('pfd-tooltip-show');
+        setTimeout(() => {
+          if (!tooltip.classList.contains('pfd-tooltip-show')) {
+            ttTitle.textContent = '';
+            ttBody.style.display = 'none';
+            ttHint.style.display = 'block';
+            tooltip.style.borderColor = 'transparent';
+          }
+        }, 200);
+      });
+    });
+  </script>
+</body>
+</html>
